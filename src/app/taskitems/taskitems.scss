@@ -1,0 +1,61 @@
+
+$primary-color: #007bff;
+
+@if $primary-color == #007bff {
+  th {
+    background-color: darken($primary-color, 10%);
+  }
+}
+
+
+tbody tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+tbody tr:hover {
+  background-color: #e0f0ff;
+}
+
+td:nth-child(4) {
+  text-align: center;
+  font-weight: bold;
+}
+
+td:nth-child(4):contains('⚠ Yes') {
+  color: #ff3b3b;
+}
+
+/* Phones */
+// @media (max-width: 500px) {
+//   * {
+//     --black: #1e1e1e;
+//     --white: #ffffff;
+//   }
+
+//   body {
+//     width: 100%;
+//     height: 100vh;
+//   }
+// }
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto; 
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+
+  

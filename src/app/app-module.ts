@@ -1,16 +1,25 @@
 import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { BrowserModule, provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { ReactiveFormsModule } from '@angular/forms';
+
 
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
+import { Tasklist } from './tasklist/tasklist';
+import { Taskitems } from './taskitems/taskitems';
+import { AppSearch } from './app-search/app-search';
 
 @NgModule({
   declarations: [
-    App
+    App,
+    Tasklist,
+    Taskitems,
+    AppSearch
   ],
   imports: [
     BrowserModule,
-    AppRoutingModule
+    AppRoutingModule,
+    ReactiveFormsModule
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),

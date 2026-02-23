@@ -1,0 +1,52 @@
+/* Fieldset styling */
+fieldset {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 500px;
+    margin: 20px auto;
+    background-color: #f9f9f9;
+  }
+  
+  /* Form row styling */
+  .form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 10px; /* Space between label and input */
+  }
+  
+  /* Labels */
+  label {
+    width: 120px; /* fixed width so inputs align */
+    font-weight: bold;
+  }
+  
+  /* Inputs */
+  input[type="text"] {
+    flex: 1; /* fill remaining space */
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  /* Checkbox */
+  input[type="checkbox"] {
+    width: auto; /* keep normal size */
+  }
+  
+  /* Button */
+  button {
+    padding: 8px 16px;
+    background-color: #007bff;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  button:hover {
+    background-color: #0056b3;
+  }

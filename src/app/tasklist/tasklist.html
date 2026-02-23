@@ -1,0 +1,56 @@
+<button (click)="toggleForm()">
+    {{ showForm ? '✕ Cancel' : '+ Add New Task' }}
+  </button>
+
+
+<form *ngIf="showForm" [formGroup]="taskForm" (ngSubmit)="addTasks()">
+    <fieldset>
+      <legend>Task Information</legend>
+  
+      <div class="form-row">
+        <label for="title">Enter pending task:</label>
+        <input id="title" type="text" formControlName="title" placeholder="Task title" />
+      </div>
+  
+      <div class="form-row">
+        <label for="description">Description:</label>
+        <input id="description" type="text" formControlName="description" placeholder="Task description" />
+      </div>
+  
+      <div class="form-row">
+        <label for="urgent">Is urgent:</label>
+        <input id="urgent" type="checkbox" formControlName="urgent" />
+      </div>
+  
+      <div class="form-row">
+        <button type="submit">Add Task</button>
+      </div>
+  
+    </fieldset>
+  </form>
+  
+  <hr />
+
+  <!-- <app-app-search></app-app-search> -->
+
+  <app-app-search (search)="filterTasks($event)"></app-app-search>
+
+
+  <!-- <app-search (searchQuery)="filterTasks($event)"></app-search> -->
+
+<app-taskitems 
+  [tasks]="filteredTasks" 
+  (deleteTask)="onDeleteTask($event)"
+  (editTask)="onEditTask($event)">
+</app-taskitems>
+
+  <!-- <app-app-search (search)="onSearchChanged($event)"></app-app-search>
+
+
+  <app-taskitems 
+  [tasks]="tasks" 
+  (deleteTask)="onDeleteTask($event)"
+  (editTask)="onEditTask($event)">
+</app-taskitems> -->
+  
+  <!-- <app-taskitems [tasks]="tasks"></app-taskitems> -->
