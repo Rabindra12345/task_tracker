@@ -3,19 +3,19 @@
 <table>
   <thead>
   <tr>
-  <th>Date</th>
   <th>Title</th>
   <th>Description</th>
   <th>Urgent</th>
+  <th>Scheduled Time</th>
   <th>Action</th>
   </tr>
   </thead>
   <tbody>
   <tr *ngFor="let task of tasks; trackBy: trackById">
-  <td data-label="Date">{{ task.dateTime }}</td>
   <td data-label="Title">{{ task.title }}</td>
   <td data-label="Description">{{ task.description }}</td>
   <td data-label="Urgent">{{ task.urgent ? '⚠ Yes' : 'No' }}</td>
+  <td data-label="ScheduledTime"> {{task.dateTime}}</td>
   <td data-label="Action">
   <button (click)="deleteItem(task.id)">🗑️</button>
   <button (click)="editItem(task.id)">✏️</button>

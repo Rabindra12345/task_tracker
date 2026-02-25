@@ -74,7 +74,7 @@ export class AppSearch implements OnInit{
   }
   
   onSearch(event: any) {
-    console.log('🔤 onSearch fired - value:', event.target.value);
+    console.log('onSearch fired - value:', event.target.value);
 
     this.searchSubject.next(event.target.value);
   }
@@ -85,7 +85,7 @@ export class AppSearch implements OnInit{
     this.search.emit(event.target.value); 
     
     this.subscription = this.searchSubject.pipe(debounceTime(5000)).subscribe(query => {
-      console.log('⏰ debounce fired - value:', query);
+      console.log('debounce fired - value:', query);
       this.search.emit(query);
     });
   }

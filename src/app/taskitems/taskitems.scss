@@ -41,9 +41,13 @@ td:nth-child(4):contains('⚠ Yes') {
 .table-wrapper {
   width: 100%;
   overflow-x: auto; 
+  padding: 0 1%;
+  box-sizing: border-box; // ← makes padding stay within 100% width
+
 }
 
 table {
+
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;

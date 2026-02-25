@@ -1,4 +1,5 @@
 /* Fieldset styling */
+
 fieldset {
     border: 1px solid #ccc;
     border-radius: 8px;
@@ -49,4 +50,8 @@ fieldset {
   
   button:hover {
     background-color: #0056b3;
+  }
+
+  .required-form-field{
+    color: red;
   }

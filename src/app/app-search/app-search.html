@@ -4,8 +4,10 @@
 <!-- <input type="text"
        (keyup.enter)="onSearch($event)"
        placeholder="Search tasks..." /> -->
-
+<div class="search-box">
        <input type="text"
        (input)="onSearch($event)"
        (keydown.enter)="onEnter($event)"
        placeholder="Search tasks..." />
+</div>
+       

@@ -9,6 +9,9 @@ import { Tasklist } from './tasklist/tasklist';
 import { Taskitems } from './taskitems/taskitems';
 import { AppSearch } from './app-search/app-search';
 
+
+import { FormsModule } from '@angular/forms';
+
 @NgModule({
   declarations: [
     App,
@@ -19,7 +22,8 @@ import { AppSearch } from './app-search/app-search';
   imports: [
     BrowserModule,
     AppRoutingModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FormsModule
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
