@@ -8,6 +8,8 @@ import { App } from './app';
 import { Tasklist } from './tasklist/tasklist';
 import { Taskitems } from './taskitems/taskitems';
 import { AppSearch } from './app-search/app-search';
+import { MatDialogModule } from '@angular/material/dialog';
+
 
 
 import { FormsModule } from '@angular/forms';
@@ -23,7 +25,8 @@ import { FormsModule } from '@angular/forms';
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    MatDialogModule
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),

@@ -1,6 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TaskForm } from './TaskForm';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
+
+import { debounceTime } from 'rxjs/operators';
+import { interval } from 'rxjs';
+
+
+import { ChangeDetectorRef } from '@angular/core';
+
+
 
 
 @Component({
@@ -9,19 +18,33 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
   templateUrl: './tasklist.html',
   styleUrl: './tasklist.scss',
 })
-export class Tasklist implements OnInit {
+export class Tasklist implements OnInit, OnDestroy {
 
   taskForm: FormGroup;
 
   searchTerm: string = '';
 
+  showReminderDialog = false;
+  reminderTask: TaskForm | null = null;
+
+  inactivitySub!: Subscription;
+
+  private intervalSub!: Subscription;
+
+
   filteredTasks: TaskForm[] = [];
 
   showForm = false;
 
-  submitted : boolean = false;
+  initialTime: Date = new Date();
+
+  submitted: boolean = false;
+
+  notified: boolean = false;
+
 
   toggleForm() {
+    console.log("ADD FORM ICON CLICKED !!");
     this.showForm = !this.showForm;
   }
 
@@ -33,23 +56,40 @@ export class Tasklist implements OnInit {
   ];
 
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.taskForm = this.fb.group({
-      title: ['',Validators.required],
-      description: ['',Validators.required],
+      title: ['', Validators.required],
+      description: ['', Validators.required],
       urgent: [false],
-      selectedDate: [''], 
-      selectedTime: [''] 
+      selectedDate: [''],
+      selectedTime: ['']
     });
   }
 
 
   ngOnInit() {
+    console.log("INITIALIZED TASKLIST COMPONENT !!__________________________");
     if (typeof window !== 'undefined') {
       const savedTasks = localStorage.getItem('tasks');
       this.tasks = savedTasks ? JSON.parse(savedTasks) : [];
     }
     this.filteredTasks = this.tasks;
+    this.inactivitySub = this.taskForm.valueChanges
+      .pipe(debounceTime(5000))
+      .subscribe(() => {
+        if (!this.taskForm.touched && this.showForm) {
+          this.showForm = false;
+        }
+      });
+
+    this.intervalSub = interval(5000).subscribe(() => {
+      this.checkTaskDues();
+    });
+
+    // setInterval(()=>{
+    //   this.checkTaskDues();
+    // },5000);
+    console.log(this.showForm);
     // this.generateTimeOptions();
   }
 
@@ -80,33 +120,38 @@ export class Tasklist implements OnInit {
 
 
   addTasks() {
-    this.submitted=true;
+    console.log("ADD TASK CLICKED __________________________");
+    this.submitted = true;
     if (this.taskForm.invalid) {
       console.log("Form is invalid");
       return;
     }
+    let dateTime: string | null = null;
     const formValue = this.taskForm.value;
-    const dateTime = `${formValue.selectedDate} ${formValue.selectedTime}`;
+    if (formValue.selectedDate && formValue.selectedTime) {
+      dateTime = `${formValue.selectedDate} ${formValue.selectedTime}`;
+    }
     if (this.editingTaskId) {
       console.log("INSIDE EDIT BLOCK");
       this.tasks = this.tasks.map(task =>
         task.id === this.editingTaskId
-          ? { ...task, ...formValue, dateTime }
+          ? { ...task, ...formValue, ...(dateTime ? { dateTime } : {}) }
           : task
       );
       this.filteredTasks = this.tasks;
       this.editingTaskId = null;
-      console.log("Iarray _:)"+this.filterTasks);
+      console.log("Iarray _:)" + this.filterTasks);
     } else {
       const newTask: TaskForm = {
         id: crypto.randomUUID(),
-        dateTime: dateTime,  
+        dateTime: dateTime,
+        notified: false,
         ...formValue
       };
       console.log('adding task:', newTask);
       this.tasks = [...this.tasks, newTask];
-      this.filteredTasks = this.tasks; 
-      console.log("Outside arr _:)",this.filteredTasks);
+      this.filteredTasks = this.tasks;
+      console.log("Outside arr _:)", this.filteredTasks);
     }
 
     localStorage.setItem('tasks', JSON.stringify(this.tasks));
@@ -133,7 +178,7 @@ export class Tasklist implements OnInit {
     console.log('tasks:', this.tasks);
     this.tasks = this.tasks.filter(task => task.id !== id);
     console.log('tasks after delete:', this.tasks);
-    this.filteredTasks = this.tasks; 
+    this.filteredTasks = this.tasks;
     localStorage.setItem('tasks', JSON.stringify(this.tasks));
   }
 
@@ -146,7 +191,7 @@ export class Tasklist implements OnInit {
 
   onEditTask(task: TaskForm) {
     this.editingTaskId = task.id;
-    this.showForm = true; 
+    this.showForm = true;
     this.taskForm.patchValue({
       title: task.title,
       description: task.description,
@@ -156,6 +201,51 @@ export class Tasklist implements OnInit {
 
   onSearchChanged(value: string) {
     this.searchTerm = value;
+  }
+
+  ngOnDestroy() {
+    this.inactivitySub?.unsubscribe();
+    this.intervalSub?.unsubscribe();
+  }
+
+  checkTaskDues() {
+    console.log("INSIDE CHECK TASK DUES");
+    const now = new Date();
+    this.filteredTasks.forEach(el => {
+      const scheduledTime = new Date(el.dateTime);
+      if (scheduledTime <= now && el.notified === false) {
+        console.log("NOTIFIED REALLY :", el.notified);
+        console.log("NOT NOTIFIED :)", JSON.parse(JSON.stringify(el)));
+        this.showDialogue(el);
+        el.notified = true;
+      }
+    });
+    this.tasks = [...this.filteredTasks];
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('tasks', JSON.stringify(this.tasks));
+    }
+    this.filteredTasks = this.tasks;
+    console.log(this.tasks);
+    this.filteredTasks = this.tasks;
+  }
+
+  showDialogue(task: TaskForm) {
+    console.log("IN HERE SHOW DIALOGUE");
+    this.reminderTask = task;
+    this.showReminderDialog = true;
+    // this.cdr.detectChanges();  
+
+  }
+
+  onCompleted() {
+    this.showReminderDialog = false;
+    this.reminderTask = null;
+  }
+
+  onProcrastinating() {
+    this.showReminderDialog = false;
+    this.reminderTask = null;
   }
 
   // get filteredTasks() {

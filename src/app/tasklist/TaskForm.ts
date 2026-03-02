@@ -6,4 +6,5 @@ export interface TaskForm {
     title: string;
     description: string;
     urgent?: boolean;
+    notified?:boolean;
   }
