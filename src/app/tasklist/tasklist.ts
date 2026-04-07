@@ -8,8 +8,9 @@ import { interval } from 'rxjs';
 
 
 import { ChangeDetectorRef } from '@angular/core';
+import { DialogConfig } from './DailogConfig';
 
-
+import { NgZone } from '@angular/core';
 
 
 @Component({
@@ -30,6 +31,8 @@ export class Tasklist implements OnInit, OnDestroy {
   inactivitySub!: Subscription;
 
   private intervalSub!: Subscription;
+
+  dialogConfig!: DialogConfig;
 
 
   filteredTasks: TaskForm[] = [];
@@ -55,8 +58,14 @@ export class Tasklist implements OnInit, OnDestroy {
   tasks: TaskForm[] = [
   ];
 
+  showBanner = true;
 
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
+closeBanner() {
+  this.showBanner = false;
+}
+
+
+  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef, private ngZone: NgZone) {
     this.taskForm = this.fb.group({
       title: ['', Validators.required],
       description: ['', Validators.required],
@@ -83,14 +92,12 @@ export class Tasklist implements OnInit, OnDestroy {
       });
 
     this.intervalSub = interval(5000).subscribe(() => {
-      this.checkTaskDues();
+      this.ngZone.run(()=>{
+        this.checkTaskDues();
+      });
     });
 
-    // setInterval(()=>{
-    //   this.checkTaskDues();
-    // },5000);
     console.log(this.showForm);
-    // this.generateTimeOptions();
   }
 
   filterTasks(query: any) {
@@ -211,29 +218,59 @@ export class Tasklist implements OnInit, OnDestroy {
   checkTaskDues() {
     console.log("INSIDE CHECK TASK DUES");
     const now = new Date();
+    
     this.filteredTasks.forEach(el => {
       const scheduledTime = new Date(el.dateTime);
       if (scheduledTime <= now && el.notified === false) {
-        console.log("NOTIFIED REALLY :", el.notified);
-        console.log("NOT NOTIFIED :)", JSON.parse(JSON.stringify(el)));
         this.showDialogue(el);
         el.notified = true;
       }
     });
+  
     this.tasks = [...this.filteredTasks];
-
+  
     if (typeof window !== 'undefined') {
       localStorage.setItem('tasks', JSON.stringify(this.tasks));
     }
     this.filteredTasks = this.tasks;
     console.log(this.tasks);
-    this.filteredTasks = this.tasks;
+    this.cdr.detectChanges();
   }
+
+  // checkTaskDues() {
+  //   console.log("INSIDE CHECK TASK DUES");
+  //   console.log('Inside Angular zone:', NgZone.isInAngularZone());
+  //   const now = new Date();
+  //   this.filteredTasks.forEach(el => {
+  //     const scheduledTime = new Date(el.dateTime);
+  //     if (scheduledTime <= now && el.notified === false) {
+  //       console.log("NOTIFIED REALLY :", el.notified);
+  //       console.log("NOT NOTIFIED :)", JSON.parse(JSON.stringify(el)));
+  //       this.showDialogue(el);
+  //       el.notified = true;
+  //     }
+  //   });
+  //   this.tasks = [...this.filteredTasks];
+
+  //   if (typeof window !== 'undefined') {
+  //     localStorage.setItem('tasks', JSON.stringify(this.tasks));
+  //   }
+  //   this.filteredTasks = this.tasks;
+  //   // this.cdr.detectChanges();  
+
+  //   // console.log(this.tasks);
+  //   // this.filteredTasks = this.tasks;
+  // }
 
   showDialogue(task: TaskForm) {
     console.log("IN HERE SHOW DIALOGUE");
-    this.reminderTask = task;
+    this.dialogConfig = {
+      task: task,
+      title: ' Task Due met!',
+      message: 'Did you complete it or still procrastinating?'
+    };
     this.showReminderDialog = true;
+    console.log('Current value ###############################################################:', this.showReminderDialog);
     // this.cdr.detectChanges();  
 
   }

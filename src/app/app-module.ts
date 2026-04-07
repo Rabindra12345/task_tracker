@@ -8,26 +8,26 @@ import { App } from './app';
 import { Tasklist } from './tasklist/tasklist';
 import { Taskitems } from './taskitems/taskitems';
 import { AppSearch } from './app-search/app-search';
-import { MatDialogModule } from '@angular/material/dialog';
 
 
 
 import { FormsModule } from '@angular/forms';
+import { AlertDialogue } from './alert-dialogue/alert-dialogue';
 
 @NgModule({
   declarations: [
     App,
     Tasklist,
     Taskitems,
-    AppSearch
+    AppSearch,
+    AlertDialogue
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
-    FormsModule,
-    MatDialogModule
-  ],
+    FormsModule
+    ],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideClientHydration(withEventReplay()),

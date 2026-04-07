@@ -75,7 +75,6 @@ export class AppSearch implements OnInit{
   
   onSearch(event: any) {
     console.log('onSearch fired - value:', event.target.value);
-
     this.searchSubject.next(event.target.value);
   }
   

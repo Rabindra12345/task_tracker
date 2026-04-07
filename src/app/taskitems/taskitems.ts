@@ -10,6 +10,8 @@ import { TaskForm } from '../tasklist/TaskForm';
 })
 export class Taskitems {
 
+  
+
   @Input() tasks: TaskForm[] = [];
 
   @Output() deleteTask = new EventEmitter<string>();
